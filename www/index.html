@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mancave Vault - Premium Offline App</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #0b0813;
+            --bg-gradient: radial-gradient(circle at top right, #1a103c 0%, #07050d 100%);
+            --card-bg: rgba(26, 21, 44, 0.45);
+            --card-bg-hover: rgba(36, 30, 60, 0.65);
+            --card-border: rgba(255, 255, 255, 0.06);
+            --card-border-hover: rgba(0, 242, 254, 0.3);
+            
+            --accent-cyan: #00f2fe;
+            --accent-magenta: #ff007f;
+            --accent-blue: #4facfe;
+            --accent-gradient: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+            --accent-magenta-gradient: linear-gradient(135deg, #ff007f 0%, #7928ca 100%);
+            
+            --text-primary: #f5f3f7;
+            --text-secondary: #a39eb9;
+            --text-muted: #625c7e;
+            
+            --shadow-neon: 0 0 20px rgba(0, 242, 254, 0.15);
+            --shadow-neon-magenta: 0 0 20px rgba(255, 0, 127, 0.15);
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: var(--bg-color);
+            background-image: var(--bg-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        /* Glassmorphism utility */
+        .glass-panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 16px;
+            width: 100%;
+        }
+
+        /* Views */
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        /* Login Screen */
+        .login-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 400px;
+            padding: 32px 24px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-logo {
+            font-size: 2.8rem;
+            margin-bottom: 12px;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px rgba(0, 242, 254, 0.3));
+        }
+
+        .login-box h2 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            background: linear-gradient(to right, #ffffff, #d3cce3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .login-box p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 24px;
+        }
+
+        /* Header section */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 16px;
+            position: relative;
+            overflow: hidden;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        @media (min-width: 768px) {
+            header {
+                flex-direction: row;
+            }
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--accent-gradient);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px rgba(0, 242, 254, 0.3));
+        }
+
+        .logo-text h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            background: linear-gradient(to right, #ffffff, #d3cce3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-text p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.5px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        @media (min-width: 768px) {
+            .header-right {
+                width: auto;
+                justify-content: flex-end;
+            }
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .user-info i {
+            color: var(--accent-cyan);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Button styles */
+        .btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: var(--transition-smooth);
+            font-size: 0.8rem;
+            user-select: none;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            border: none;
+            color: #000;
+            box-shadow: var(--shadow-neon);
+        }
+
+        .btn-primary:active {
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+        }
+
+        .btn-danger {
+            background: rgba(255, 0, 127, 0.1);
+            border: 1px solid rgba(255, 0, 127, 0.3);
+            color: var(--accent-magenta);
+        }
+
+        /* Dashboard Overview Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        @media (min-width: 992px) {
+            .dashboard-grid {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+
+        /* Stat cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 480px) {
+            .stats-container {
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            }
+        }
+
+        .stat-card {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            min-height: 110px;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--accent-gradient);
+            opacity: 0.5;
+        }
+
+        .stat-card.magenta::after {
+            background: var(--accent-magenta-gradient);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            margin-bottom: 12px;
+        }
+
+        .stat-icon {
+            font-size: 1.2rem;
+            opacity: 0.7;
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, #a39eb9 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            word-break: break-all;
+        }
+
+        .stat-card.value-card .stat-value {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.5rem;
+        }
+
+        .stat-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        /* Chart card */
+        .chart-card {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chart-header {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .chart-container {
+            position: relative;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 180px;
+        }
+
+        /* Filter & Controls section */
+        .controls-panel {
+            padding: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        @media (min-width: 768px) {
+            .controls-panel {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+
+        .search-box {
+            position: relative;
+            width: 100%;
+        }
+
+        @media (min-width: 768px) {
+            .search-box {
+                max-width: 400px;
+            }
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .search-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 10px 12px 10px 38px;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        .filter-options {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        @media (min-width: 768px) {
+            .filter-options {
+                width: auto;
+                justify-content: flex-end;
+            }
+        }
+
+        .select-input {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 10px;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            outline: none;
+            cursor: pointer;
+            flex-grow: 1;
+        }
+
+        @media (min-width: 768px) {
+            .select-input {
+                flex-grow: 0;
+                min-width: 140px;
+            }
+        }
+
+        .select-input option {
+            background: #110e1c;
+            color: var(--text-primary);
+        }
+
+        /* Collection Grid */
+        .collection-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 480px) {
+            .collection-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+        }
+
+        /* Item Card Design */
+        .item-card {
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 220px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .category-badge {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+            background: rgba(0, 242, 254, 0.1);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+        }
+
+        .category-badge.gaming { background: rgba(255, 99, 132, 0.1); color: rgb(255, 99, 132); border-color: rgba(255, 99, 132, 0.2); }
+        .category-badge.vinyl { background: rgba(54, 162, 235, 0.1); color: rgb(54, 162, 235); border-color: rgba(54, 162, 235, 0.2); }
+        .category-badge.olahraga { background: rgba(255, 206, 86, 0.1); color: rgb(255, 206, 86); border-color: rgba(255, 206, 86, 0.2); }
+        .category-badge.figure { background: rgba(75, 192, 192, 0.1); color: rgb(75, 192, 192); border-color: rgba(75, 192, 192, 0.2); }
+        .category-badge.minuman { background: rgba(153, 102, 255, 0.1); color: rgb(153, 102, 255); border-color: rgba(153, 102, 255, 0.2); }
+
+        .card-year {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .card-body {
+            flex-grow: 1;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            line-height: 1.3;
+        }
+
+        .card-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .card-meta {
+            display: flex;
+            gap: 8px;
+            font-size: 0.75rem;
+        }
+
+        .meta-tag {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 3px 6px;
+            border-radius: 4px;
+            color: var(--text-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .meta-tag i {
+            margin-right: 3px;
+            color: var(--accent-blue);
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 12px;
+            margin-top: auto;
+        }
+
+        .card-value {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--accent-cyan);
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-icon {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .btn-icon:active {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Empty State */
+        .empty-state {
+            grid-column: 1 / -1;
+            padding: 40px 16px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        /* Modal styling */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(7, 5, 13, 0.9);
+            backdrop-filter: blur(6px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition-smooth);
+            padding: 16px;
+        }
+
+        .modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            width: 100%;
+            max-width: 500px;
+            padding: 24px 16px;
+            position: relative;
+            transform: scale(0.95);
+            transition: var(--transition-smooth);
+            overflow-y: auto;
+            max-height: 90vh;
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.3rem;
+            cursor: pointer;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 480px) {
+            .form-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+            text-align: left;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-control {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--card-border);
+            border-radius: 6px;
+            padding: 10px;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        textarea.form-control {
+            height: 80px;
+            resize: none;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        /* Toast system */
+        .toast-container {
+            position: fixed;
+            bottom: 16px;
+            right: 16px;
+            left: 16px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        @media (min-width: 480px) {
+            .toast-container {
+                left: auto;
+                width: 320px;
+            }
+        }
+
+        .toast {
+            background: #15102a;
+            border-left: 4px solid var(--accent-cyan);
+            padding: 12px 16px;
+            border-radius: 6px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+            transform: translateY(150%);
+            transition: var(--transition-smooth);
+            font-size: 0.8rem;
+        }
+
+        .toast.active {
+            transform: translateY(0);
+        }
+
+        .toast.success { border-left-color: var(--accent-cyan); }
+        .toast.error { border-left-color: var(--accent-magenta); }
+        .toast.info { border-left-color: var(--accent-blue); }
+
+        .toast-icon {
+            font-size: 1rem;
+        }
+        
+        .toast.success .toast-icon { color: var(--accent-cyan); }
+        .toast.error .toast-icon { color: var(--accent-magenta); }
+        .toast.info .toast-icon { color: var(--accent-blue); }
+    </style>
+</head>
+<body>
+
+    <!-- VIEW: LOGIN -->
+    <div id="loginView" class="view-section active">
+        <div class="login-wrapper">
+            <div class="glass-panel login-box">
+                <i class="fa-solid fa-vault login-logo"></i>
+                <h2>Mancave Vault</h2>
+                <p>Aplikasi Offline Inventaris Barang Hobi</p>
+                
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label">Username</label>
+                        <input type="text" id="loginUsername" class="form-control" placeholder="admin" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 24px;">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="loginPassword" class="form-control" placeholder="admin" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">
+                        <i class="fa-solid fa-unlock"></i> Buka Brankas Offline
+                    </button>
+                </form>
+                <div style="margin-top: 16px; font-size: 0.75rem; color: var(--text-muted);">
+                    Default User: <strong style="color: var(--text-secondary)">admin</strong> | Default Pass: <strong style="color: var(--text-secondary)">admin</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW: DASHBOARD -->
+    <div id="dashboardView" class="view-section">
+        <div class="container">
+            <!-- Header -->
+            <header class="glass-panel">
+                <div class="logo-area">
+                    <i class="fa-solid fa-mobile-screen-button logo-icon"></i>
+                    <div class="logo-text">
+                        <h1>Mancave Vault</h1>
+                        <p>Offline Mobile App (LocalStorage)</p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="user-info">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <span>Halo, <span id="displayUsername">Admin</span></span>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="openAddModal()">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                        <button class="btn" onclick="openChangePasswordModal()" title="Sandi">
+                            <i class="fa-solid fa-lock"></i>
+                        </button>
+                        <button class="btn btn-danger" onclick="handleLogout()" title="Keluar">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Statistics Grid -->
+            <div class="dashboard-grid">
+                <div class="stats-container">
+                    <div class="glass-panel stat-card value-card">
+                        <div class="stat-header">
+                            <span>Total Nilai</span>
+                            <i class="fa-solid fa-rupiah-sign stat-icon" style="color: var(--accent-cyan)"></i>
+                        </div>
+                        <div class="stat-value" id="total-value">Rp 0</div>
+                        <div class="stat-desc">Estimasi nilai pasar seluruh barang</div>
+                    </div>
+
+                    <div class="glass-panel stat-card">
+                        <div class="stat-header">
+                            <span>Barang</span>
+                            <i class="fa-solid fa-box-open stat-icon" style="color: var(--accent-blue)"></i>
+                        </div>
+                        <div class="stat-value" id="total-items">0</div>
+                        <div class="stat-desc">Barang terdaftar di HP</div>
+                    </div>
+
+                    <div class="glass-panel stat-card magenta">
+                        <div class="stat-header">
+                            <span>Termahal</span>
+                            <i class="fa-solid fa-crown stat-icon" style="color: var(--accent-magenta)"></i>
+                        </div>
+                        <div class="stat-value" id="top-item-val" style="font-size: 1.1rem; font-weight: 600; background: none; -webkit-text-fill-color: initial; color: var(--text-primary)">-</div>
+                        <div class="stat-desc" id="top-item-name">Item teratas</div>
+                    </div>
+                </div>
+
+                <!-- Category Chart Card -->
+                <div class="glass-panel chart-card">
+                    <div class="chart-header">
+                        <i class="fa-solid fa-chart-pie" style="color: var(--accent-cyan)"></i>
+                        <span>Kategori Koleksi</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls Section -->
+            <div class="glass-panel controls-panel">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchBar" class="search-input" placeholder="Cari koleksi..." oninput="filterAndDisplayItems()">
+                </div>
+                
+                <div class="filter-options">
+                    <select id="categoryFilter" class="select-input" onchange="filterAndDisplayItems()">
+                        <option value="All">Semua Kategori</option>
+                    </select>
+
+                    <select id="sortOption" class="select-input" onchange="filterAndDisplayItems()">
+                        <option value="newest">Baru Ditambahkan</option>
+                        <option value="value-desc">Nilai: Tinggi ke Rendah</option>
+                        <option value="value-asc">Nilai: Rendah ke Tinggi</option>
+                        <option value="year-desc">Tahun: Terbaru ke Terlama</option>
+                        <option value="year-asc">Tahun: Terlama ke Terbaru</option>
+                    </select>
+
+                    <button class="btn btn-danger" onclick="resetDatabaseOnServer()" title="Reset DB" style="padding: 10px;">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Collection Grid -->
+            <div class="collection-grid" id="collectionGrid">
+                <!-- Cards -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Form (Add & Edit) -->
+    <div class="modal" id="itemModal">
+        <div class="glass-panel modal-content">
+            <button class="close-modal" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+            <h2 class="modal-title" id="modalTitle">Tambah Koleksi</h2>
+            
+            <form id="itemForm" onsubmit="saveItem(event)">
+                <input type="hidden" id="itemId">
+                
+                <div class="form-group">
+                    <label class="form-label">Nama Barang</label>
+                    <input type="text" id="itemName" class="form-control" placeholder="Contoh: PlayStation 1" required>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Kategori</label>
+                        <select id="itemCategory" class="form-control" required>
+                            <option value="Konsol Game Klasik">Konsol Game Klasik</option>
+                            <option value="Piringan Hitam">Piringan Hitam</option>
+                            <option value="Memorabilia Olahraga">Memorabilia Olahraga</option>
+                            <option value="Action Figure">Action Figure</option>
+                            <option value="Koleksi Minuman">Koleksi Minuman</option>
+                            <option value="Diecast Mobil">Diecast Mobil</option>
+                            <option value="Dekorasi / Lampu">Dekorasi / Lampu</option>
+                            <option value="Kamera Klasik">Kamera Klasik</option>
+                            <option value="Fasilitas Hiburan">Fasilitas Hiburan</option>
+                            <option value="Mainan / Koleksi">Mainan / Koleksi</option>
+                            <option value="Alat Musik">Alat Musik</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Tahun Rilis</label>
+                        <input type="number" id="itemYear" class="form-control" min="1900" max="2100" required>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Kondisi</label>
+                        <input type="text" id="itemCondition" class="form-control" placeholder="MIB" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Estimasi Nilai (IDR)</label>
+                        <input type="number" id="itemValue" class="form-control" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label class="form-label">Catatan / Keterangan</label>
+                    <textarea id="itemNotes" class="form-control" required></textarea>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn" onclick="closeModal()">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Form (Change Password) -->
+    <div class="modal" id="passwordModal">
+        <div class="glass-panel modal-content" style="max-width: 400px;">
+            <button class="close-modal" onclick="closePasswordModal()"><i class="fa-solid fa-xmark"></i></button>
+            <h2 class="modal-title">Ganti Password</h2>
+            
+            <form onsubmit="handleChangePassword(event)">
+                <div class="form-group">
+                    <label class="form-label">Password Lama</label>
+                    <input type="password" id="oldPassword" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password Baru</label>
+                    <input type="password" id="newPassword" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Konfirmasi Password Baru</label>
+                    <input type="password" id="confirmPassword" class="form-control" required>
+                </div>
+
+                <div class="modal-actions" style="margin-top: 20px;">
+                    <button type="button" class="btn" onclick="closePasswordModal()">Batal</button>
+                    <button type="submit" class="btn btn-primary">Update Sandi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        const defaultItems = [
+            { id: 1, name: "PlayStation 1 (Fat - SCPH-1000)", category: "Konsol Game Klasik", year: 1994, condition: "MIB (Mint in Box)", value: 2500000, notes: "Versi rilis pertama Jepang (SCPH-1000). Lengkap dengan box dan buku panduan asli." },
+            { id: 2, name: "Vinyl Pink Floyd - The Dark Side of the Moon", category: "Piringan Hitam", year: 1973, condition: "Sangat Baik (VG+)", value: 1200000, notes: "Piringan hitam rilis pertama Inggris (1st UK Pressing). Cover dan piringan mulus." },
+            { id: 3, name: "Jersey Tanda Tangan Michael Jordan (Bulls)", category: "Memorabilia Olahraga", year: 1998, condition: "Sangat Baik", value: 15000000, notes: "Jersey Chicago Bulls merah dengan tanda tangan Michael Jordan. Dilengkapi COA Upper Deck." },
+            { id: 4, name: "Hot Toys Iron Man Mark LXXXV (Diecast)", category: "Action Figure", year: 2020, condition: "MISB", value: 6500000, notes: "Koleksi skala 1/6 dari Avengers: Endgame. Belum pernah dibuka dari box cokelat." },
+            { id: 5, name: "Macallan Sherry Oak 18 Years Old", category: "Koleksi Minuman", year: 2021, condition: "Baru (Segel)", value: 7500000, notes: "Malt Scotch Whisky premium. Disimpan tegak lurus di dalam lemari khusus pengatur suhu." },
+            { id: 6, name: "Arcade Cabinet Vintage (Street Fighter II)", category: "Konsol Game Klasik", year: 1991, condition: "Berfungsi Baik", value: 12000000, notes: "Mesin dingdong original dengan CRT monitor 20 inci. Koin slot masih berfungsi." },
+            { id: 7, name: "Diecast Nissan Skyline GT-R R34 (1:18)", category: "Diecast Mobil", year: 2018, condition: "Mint (Like New)", value: 4500000, notes: "Skala 1:18 warna Bayside Blue. Detail mesin dan interior sangat presisi. Box lengkap." },
+            { id: 8, name: "Neon Sign \"Mancave\" Custom", category: "Dekorasi / Lampu", year: 2024, condition: "Baru", value: 1500000, notes: "Lampu LED neon flex dengan kombinasi warna biru elektrik dan merah hangat." },
+            { id: 9, name: "Kamera Analog Canon AE-1 + Lensa 50mm", category: "Kamera Klasik", year: 1976, condition: "Berfungsi Baik", value: 3000000, notes: "Kamera SLR analog legendaris. Lensa bersih bebas jamur dan lightmeter aktif." },
+            { id: 10, name: "Meja Biliar 9-Foot (Custom Oak Wood)", category: "Fasilitas Hiburan", year: 2022, condition: "Sangat Baik", value: 25000000, notes: "Bahan kayu Oak solid dengan laken wool premium warna hijau tua." },
+            { id: 11, name: "LEGO Star Wars Millennium Falcon (UCS)", category: "Mainan / Koleksi", year: 2017, condition: "Selesai Dirakit", value: 13500000, notes: "Ultimate Collector Series dengan 7.541 bagian. Dipajang di dalam lemari kaca." },
+            { id: 12, name: "Gitar Listrik Fender Stratocaster MIJ", category: "Alat Musik", year: 1995, condition: "Sangat Baik", value: 14000000, notes: "Made in Japan (MIJ) warna Sunburst. Semua part masih original bawaan pabrik." }
+        ];
+
+        let database = [];
+        let categoryChart = null;
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            initOfflineDatabase();
+            checkSession();
+        });
+
+        // Initialize local database settings
+        function initOfflineDatabase() {
+            if (!localStorage.getItem('mancave_users')) {
+                localStorage.setItem('mancave_users', JSON.stringify({ 'admin': 'admin' }));
+            }
+            if (!localStorage.getItem('mancave_db')) {
+                localStorage.setItem('mancave_db', JSON.stringify(defaultItems));
+            }
+        }
+
+        function checkSession() {
+            const token = sessionStorage.getItem('vault_token');
+            const username = sessionStorage.getItem('vault_username');
+            
+            if (token && username) {
+                showDashboard(username);
+            } else {
+                showLogin();
+            }
+        }
+
+        function showDashboard(username) {
+            document.getElementById('loginView').classList.remove('active');
+            document.getElementById('dashboardView').classList.add('active');
+            document.getElementById('displayUsername').innerText = username;
+            
+            database = JSON.parse(localStorage.getItem('mancave_db')) || [];
+            
+            populateCategoryFilter();
+            updateDashboardStats();
+            initOrUpdateChart();
+            filterAndDisplayItems();
+        }
+
+        function showLogin() {
+            document.getElementById('dashboardView').classList.remove('active');
+            document.getElementById('loginView').classList.add('active');
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('loginUsername').focus();
+        }
+
+        // Login Handler
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const users = JSON.parse(localStorage.getItem('mancave_users'));
+
+            if (users[username] && users[username] === password) {
+                sessionStorage.setItem('vault_token', 'offline_tok_' + Math.random());
+                sessionStorage.setItem('vault_username', username);
+                showToast(`Selamat datang, ${username}!`, "success");
+                showDashboard(username);
+            } else {
+                showToast("Username atau password salah.", "error");
+            }
+        }
+
+        // Logout Handler
+        function handleLogout() {
+            sessionStorage.clear();
+            showLogin();
+            showToast("Anda telah keluar.", "info");
+        }
+
+        // Helper to Format IDR
+        function formatIDR(num) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                maximumFractionDigits: 0
+            }).format(num);
+        }
+
+        // Update Dashboard Stats
+        function updateDashboardStats() {
+            const totalVal = database.reduce((acc, item) => acc + parseInt(item.value || 0), 0);
+            document.getElementById('total-value').innerText = formatIDR(totalVal);
+            document.getElementById('total-items').innerText = database.length;
+
+            if (database.length > 0) {
+                const maxValItem = database.reduce((prev, current) => (prev.value > current.value) ? prev : current);
+                document.getElementById('top-item-name').innerText = maxValItem.name;
+                document.getElementById('top-item-val').innerText = formatIDR(maxValItem.value);
+            } else {
+                document.getElementById('top-item-name').innerText = "Tidak ada barang";
+                document.getElementById('top-item-val').innerText = "-";
+            }
+        }
+
+        function getCategoryClass(cat) {
+            const lower = cat.toLowerCase();
+            if (lower.includes('game') || lower.includes('konsol')) return 'gaming';
+            if (lower.includes('piringan') || lower.includes('vinyl')) return 'vinyl';
+            if (lower.includes('olahraga') || lower.includes('jersey')) return 'olahraga';
+            if (lower.includes('figure') || lower.includes('statue')) return 'figure';
+            if (lower.includes('minuman') || lower.includes('whiskey')) return 'minuman';
+            return '';
+        }
+
+        // Populating Category Filter options
+        function populateCategoryFilter() {
+            const filterSelect = document.getElementById('categoryFilter');
+            const selectOptions = filterSelect.options;
+            
+            while (selectOptions.length > 1) {
+                filterSelect.remove(1);
+            }
+
+            const categories = [...new Set(database.map(item => item.category))];
+            categories.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat;
+                option.text = cat;
+                filterSelect.add(option);
+            });
+        }
+
+        // Filter, Sort, and Display Items
+        function filterAndDisplayItems() {
+            const searchQuery = document.getElementById('searchBar').value.toLowerCase();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const sortOption = document.getElementById('sortOption').value;
+            const grid = document.getElementById('collectionGrid');
+
+            let filtered = database.filter(item => {
+                const matchesSearch = item.name.toLowerCase().includes(searchQuery) || 
+                                      (item.notes && item.notes.toLowerCase().includes(searchQuery)) ||
+                                      item.condition.toLowerCase().includes(searchQuery);
+                const matchesCategory = categoryFilter === 'All' || item.category === categoryFilter;
+                return matchesSearch && matchesCategory;
+            });
+
+            // Sorting
+            if (sortOption === 'newest') {
+                filtered.sort((a, b) => b.id - a.id);
+            } else if (sortOption === 'value-desc') {
+                filtered.sort((a, b) => b.value - a.value);
+            } else if (sortOption === 'value-asc') {
+                filtered.sort((a, b) => a.value - b.value);
+            } else if (sortOption === 'year-desc') {
+                filtered.sort((a, b) => b.year - a.year);
+            } else if (sortOption === 'year-asc') {
+                filtered.sort((a, b) => a.year - b.year);
+            }
+
+            grid.innerHTML = '';
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state glass-panel">
+                        <i class="fa-solid fa-magnifying-glass-minus empty-icon"></i>
+                        <h3>Koleksi Tidak Ditemukan</h3>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'glass-panel item-card';
+                card.innerHTML = `
+                    <div>
+                        <div class="card-header">
+                            <span class="category-badge ${getCategoryClass(item.category)}">${item.category}</span>
+                            <span class="card-year">${item.year}</span>
+                        </div>
+                        <div class="card-body">
+                            <h3 class="card-title">${item.name}</h3>
+                            <p class="card-desc">${item.notes || ''}</p>
+                            <div class="card-meta">
+                                <span class="meta-tag"><i class="fa-solid fa-shield-halved"></i>Kondisi: ${item.condition}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="card-value">${formatIDR(item.value)}</div>
+                        <div class="card-actions">
+                            <button class="btn-icon" onclick="openEditModal(${item.id})"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button class="btn-icon" onclick="deleteItem(${item.id})"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Modals
+        function openAddModal() {
+            document.getElementById('itemForm').reset();
+            document.getElementById('itemId').value = '';
+            document.getElementById('modalTitle').innerText = 'Tambah Koleksi Baru';
+            document.getElementById('itemModal').classList.add('active');
+        }
+
+        function openEditModal(id) {
+            const item = database.find(i => i.id === id);
+            if (!item) return;
+
+            document.getElementById('itemId').value = item.id;
+            document.getElementById('itemName').value = item.name;
+            document.getElementById('itemCategory').value = item.category;
+            document.getElementById('itemYear').value = item.year;
+            document.getElementById('itemCondition').value = item.condition;
+            document.getElementById('itemValue').value = item.value;
+            document.getElementById('itemNotes').value = item.notes || '';
+
+            document.getElementById('modalTitle').innerText = 'Edit Detail Koleksi';
+            document.getElementById('itemModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('itemModal').classList.remove('active');
+        }
+
+        // Save Item
+        function saveItem(e) {
+            e.preventDefault();
+            const id = document.getElementById('itemId').value;
+            const name = document.getElementById('itemName').value;
+            const category = document.getElementById('itemCategory').value;
+            const year = parseInt(document.getElementById('itemYear').value);
+            const condition = document.getElementById('itemCondition').value;
+            const value = parseInt(document.getElementById('itemValue').value);
+            const notes = document.getElementById('itemNotes').value;
+
+            if (id) {
+                // Edit
+                const index = database.findIndex(i => i.id == id);
+                if (index !== -1) {
+                    database[index] = { id: parseInt(id), name, category, year, condition, value, notes };
+                    showToast(`Koleksi "${name}" berhasil diperbarui!`, "success");
+                }
+            } else {
+                // Add
+                const newId = database.length > 0 ? Math.max(...database.map(i => i.id)) + 1 : 1;
+                database.unshift({ id: newId, name, category, year, condition, value, notes });
+                showToast(`Koleksi "${name}" berhasil ditambahkan!`, "success");
+            }
+
+            localStorage.setItem('mancave_db', JSON.stringify(database));
+            populateCategoryFilter();
+            updateDashboardStats();
+            initOrUpdateChart();
+            closeModal();
+            filterAndDisplayItems();
+        }
+
+        // Delete Item
+        function deleteItem(id) {
+            const item = database.find(i => i.id === id);
+            if (!item) return;
+
+            if (confirm(`Apakah Anda yakin ingin menghapus "${item.name}"?`)) {
+                database = database.filter(i => i.id !== id);
+                localStorage.setItem('mancave_db', JSON.stringify(database));
+                populateCategoryFilter();
+                updateDashboardStats();
+                initOrUpdateChart();
+                filterAndDisplayItems();
+                showToast(`Koleksi "${item.name}" dihapus.`, "error");
+            }
+        }
+
+        // Reset DB
+        function resetDatabaseOnServer() {
+            if (confirm("Reset ulang data ke default awal?")) {
+                database = [...defaultItems];
+                localStorage.setItem('mancave_db', JSON.stringify(database));
+                populateCategoryFilter();
+                updateDashboardStats();
+                initOrUpdateChart();
+                filterAndDisplayItems();
+                showToast("Database disetel ulang.", "info");
+            }
+        }
+
+        // Change Password Modal
+        function openChangePasswordModal() {
+            document.getElementById('oldPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+            document.getElementById('passwordModal').classList.add('active');
+        }
+
+        function closePasswordModal() {
+            document.getElementById('passwordModal').classList.remove('active');
+        }
+
+        function handleChangePassword(e) {
+            e.preventDefault();
+            const old_password = document.getElementById('oldPassword').value;
+            const new_password = document.getElementById('newPassword').value;
+            const confirm_password = document.getElementById('confirmPassword').value;
+            const currentUser = sessionStorage.getItem('vault_username');
+            
+            const users = JSON.parse(localStorage.getItem('mancave_users'));
+
+            if (new_password !== confirm_password) {
+                showToast("Konfirmasi password baru tidak cocok.", "error");
+                return;
+            }
+
+            if (users[currentUser] === old_password) {
+                users[currentUser] = new_password;
+                localStorage.setItem('mancave_users', JSON.stringify(users));
+                showToast("Password berhasil diperbarui!", "success");
+                closePasswordModal();
+            } else {
+                showToast("Password lama salah.", "error");
+            }
+        }
+
+        // Toast System
+        function showToast(message, type = "success") {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let iconClass = 'fa-circle-check';
+            if (type === 'error') iconClass = 'fa-circle-exclamation';
+            if (type === 'info') iconClass = 'fa-circle-info';
+
+            toast.innerHTML = `
+                <i class="fa-solid ${iconClass} toast-icon"></i>
+                <div>${message}</div>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => toast.classList.add('active'), 10);
+            
+            setTimeout(() => {
+                toast.classList.remove('active');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Export Database
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(database, null, 4));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "mancave_offline_backup.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast("Database berhasil diekspor!", "success");
+        }
+
+        // Chart.js Category Chart
+        function initOrUpdateChart() {
+            const data = getChartPreparedData();
+            
+            if (categoryChart) {
+                categoryChart.data.labels = data.labels;
+                categoryChart.data.datasets[0].data = data.values;
+                categoryChart.update();
+            } else {
+                const ctx = document.getElementById('categoryChart').getContext('2d');
+                categoryChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            data: data.values,
+                            backgroundColor: [
+                                'rgb(255, 99, 132)',
+                                'rgb(54, 162, 235)',
+                                'rgb(255, 206, 86)',
+                                'rgb(75, 192, 192)',
+                                'rgb(153, 102, 255)',
+                                'rgb(255, 159, 64)',
+                                'rgba(0, 242, 254, 0.8)',
+                                'rgba(255, 0, 127, 0.8)',
+                                '#e0e0e0',
+                                '#8bc34a',
+                                '#ff5722'
+                            ],
+                            borderWidth: 1,
+                            borderColor: '#110e1c'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    color: '#a39eb9',
+                                    font: {
+                                        family: 'Outfit',
+                                        size: 10
+                                    },
+                                    boxWidth: 8
+                                }
+                            }
+                        },
+                        cutout: '65%'
+                    }
+                });
+            }
+        }
+
+        // Prepare chart data helper
+        function getChartPreparedData() {
+            const counts = {};
+            database.forEach(item => {
+                counts[item.category] = (counts[item.category] || 0) + 1;
+            });
+            return {
+                labels: Object.keys(counts),
+                values: Object.values(counts)
+            };
+        }
+    </script>
+</body>
+</html>

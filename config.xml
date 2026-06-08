@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="com.mancave.vault" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+    <name>Mancave Vault</name>
+    <description>Premium Offline Mancave Collection &amp; Inventory Manager</description>
+    <author email="support@mancavevault.com" href="http://mancavevault.com">Mancave Vault Team</author>
+    
+    <!-- Entry point of the app -->
+    <content src="index.html" />
+    
+    <!-- Permissions and configuration -->
+    <access origin="*" />
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
+    
+    <!-- Preferences -->
+    <preference name="Fullscreen" value="true" />
+    <preference name="Orientation" value="portrait" />
+    <preference name="BackgroundColor" value="#0b0813" />
+    <preference name="DisallowOverscroll" value="true" />
+</widget>
